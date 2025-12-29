@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>נוירוני מראה</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: #FFF5F7;
+      color: #4A3F4A;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    h1 { font-size: clamp(28px, 8vw, 48px); font-weight: 900; color: #FF69B4; text-align: center; }
+    .subtitle { color: #4A3F4A; opacity: 0.7; font-size: 15px; text-align: center; margin-top: 10px; }
+    .tabs { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+    .tab-btn {
+      background: #FFC0CB; border: 2px solid #FFB6C1; color: #4A3F4A;
+      padding: 10px 25px; border-radius: 20px; cursor: pointer;
+      font-family: inherit; font-size: 14px; font-weight: 600; transition: all 0.3s;
+    }
+    .tab-btn:hover, .tab-btn.active { background: #FFD700; border-color: #DAA520; }
+    .card {
+      background: white; border: 2px solid #FFB6C1; border-radius: 25px;
+      padding: 25px; margin-bottom: 20px; transition: all 0.3s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(255,182,193,0.3); }
+    .card-title { color: #FF69B4; margin-bottom: 8px; font-size: 20px; font-weight: 700; }
+    .card-title.mint { color: #3EB489; }
+    .card-desc { color: #4A3F4A; opacity: 0.7; font-size: 13px; margin-bottom: 15px; line-height: 1.6; }
+    .skill-btn, .habit-btn {
+      width: 100%; padding: 12px 14px; border-radius: 15px; cursor: pointer;
+      font-family: inherit; font-size: 13px; text-align: right; margin-bottom: 6px;
+      transition: all 0.3s; display: flex; align-items: center; gap: 8px;
+    }
+    .skill-btn { background: #FFC0CB; border: 2px solid #FFB6C1; }
+    .habit-btn { background: #B5FFB5; border: 2px solid #98FF98; }
+    .skill-btn:hover, .habit-btn:hover { background: #FFD700; border-color: #DAA520; }
+    .arrow { color: #FFD700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .input-field {
+      width: 100%; padding: 12px 16px; border: 2px solid #FFD700; border-radius: 12px;
+      font-size: 15px; font-family: inherit; text-align: center; margin-bottom: 10px;
+    }
+    .input-field:focus { outline: none; border-color: #DAA520; }
+    .btn-gold {
+      background: #FFD700; border: none; color: #4A3F4A; padding: 14px 30px;
+      border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: 700;
+      font-family: inherit; width: 100%;
+    }
+    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-mint {
+      background: #98FF98; border: none; color: #4A3F4A; padding: 12px 20px;
+      border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 600; font-family: inherit;
+    }
+    .btn-add {
+      background: #FFEC8B; border: 2px dashed #FFD700; color: #4A3F4A;
+      padding: 12px; border-radius: 15px; cursor: pointer; font-family: inherit;
+      font-size: 13px; width: 100%; margin-top: 8px;
+    }
+    .delete-btn {
+      background: #FF69B4; border: none; color: white; width: 28px; height: 28px;
+      border-radius: 50%; cursor: pointer; font-size: 14px; flex-shrink: 0;
+    }
+    .preset-btn {
+      background: #FFEC8B; border: 1px solid #FFD700; color: #4A3F4A;
+      padding: 5px 10px; border-radius: 12px; cursor: pointer; font-size: 11px;
+      font-family: inherit; margin: 3px;
+    }
+    .preset-btn.active { background: #FFD700; }
+    .saved-item {
+      display: flex; align-items: center; gap: 8px; background: #FFC0CB;
+      border: 1px solid #FFB6C1; border-radius: 12px; padding: 8px 12px; margin-bottom: 6px;
+    }
+    .info-box {
+      max-width: 600px; margin: 30px auto 0; padding: 18px; background: #FFEC8B;
+      border-radius: 20px; text-align: center; border: 2px solid #FFB6C1;
+    }
+    .form-container {
+      background: #FFC0CB; border-radius: 15px; padding: 12px; margin-top: 8px;
+    }
+    .form-container.mint { background: #B5FFB5; }
+    .form-input {
+      width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #FFB6C1;
+      margin-bottom: 6px; font-family: inherit; font-size: 13px;
+    }
+    .form-input.mint { border-color: #98FF98; }
+    .flex-row { display: flex; gap: 8px; }
+    .flex-1 { flex: 1; }
+    .text-center { text-align: center; }
+    .mb-15 { margin-bottom: 15px; }
+    .hidden { display: none; }
+    
+    /* Synapse Exchange */
+    .exchange-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+    .label { font-size: 12px; font-weight: 600; display: block; margin-bottom: 5px; }
+    .label-pink { color: #FF69B4; }
+    .label-mint { color: #98FF98; }
+    
+    /* Spinning card */
+    .spin-container { perspective: 1000px; margin-bottom: 20px; }
+    .spin-card {
+      width: 100%; height: 120px; position: relative;
+      transform-style: preserve-3d; transition: transform 0.02s;
+    }
+    .spin-face {
+      position: absolute; width: 100%; height: 100%;
+      backface-visibility: hidden; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: #FFC0CB; border-radius: 20px; border: 3px solid #FFB6C1;
+    }
+    .spin-face.back { transform: rotateY(180deg); }
+    
+    /* Synapse SVG */
+    .synapse-svg { width: 100%; height: 200px; }
+    
+    /* Night mode */
+    .night-screen {
+      min-height: 100vh; background: white; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0; z-index: 1000;
+    }
+    .night-text { font-size: clamp(32px, 10vw, 72px); font-weight: 900; color: black; text-align: center; }
+    .night-stop {
+      position: fixed; bottom: 30px; background: #FF69B4; border: none;
+      color: white; padding: 15px 40px; border-radius: 25px; cursor: pointer;
+      font-size: 18px; font-weight: 700; font-family: inherit;
+    }
+    .trait-tag {
+      display: inline-flex; align-items: center; gap: 5px; background: #FFEC8B;
+      border: 1px solid #FFD700; border-radius: 15px; padding: 8px 12px; margin: 3px;
+    }
+    .trait-delete {
+      background: #FF69B4; border: none; color: white; width: 20px; height: 20px;
+      border-radius: 50%; cursor: pointer; font-size: 12px;
+    }
+    
+    /* Session screen */
+    .session-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    .back-btn {
+      background: white; border: 2px solid #FFB6C1; color: #FF69B4;
+      padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 13px; font-family: inherit;
+    }
+    .timer-badge {
+      background: white; padding: 6px 18px; border-radius: 20px;
+      border: 2px solid #FFB6C1; margin-bottom: 15px;
+    }
+    .step-dots { display: flex; gap: 10px; margin-bottom: 15px; }
+    .step-dot {
+      width: 12px; height: 12px; border-radius: 50%; background: #FFB6C1; transition: all 0.3s;
+    }
+    .step-dot.active { background: #FFD700; box-shadow: 0 0 15px #FFD700; }
+    .step-dot.done { background: #98FF98; }
+    .step-card {
+      background: white; border-radius: 20px; padding: 20px; max-width: 400px;
+      width: 100%; text-align: center; margin-bottom: 15px; border: 2px solid #FFB6C1;
+    }
+    .change-box {
+      display: flex; align-items: center; gap: 12px; padding: 15px;
+      border-radius: 15px; margin-bottom: 10px; transition: all 0.5s;
+    }
+    .change-box.old { background: #FFC0CB; border: 2px solid #FF69B4; }
+    .change-box.new { background: #B5FFB5; border: 2px solid #3EB489; }
+    .complete-box {
+      background: #FFEC8B; border: 2px solid #FFB6C1; border-radius: 20px;
+      padding: 25px; max-width: 400px; width: 100%; text-align: center; margin-bottom: 15px;
+    }
+    
+    /* Breathing */
+    .breath-container {
+      margin-top: 20px; padding: 20px; background: #B5FFB5; border-radius: 20px; text-align: center;
+    }
+    .breath-circle {
+      border-radius: 50%; background: #98FF98; border: 3px solid #3EB489;
+      display: flex; align-items: center; justify-content: center; transition: all 1s ease-in-out;
+    }
+    .breath-phases { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+    .breath-phase {
+      padding: 5px 12px; border-radius: 15px; background: white;
+      border: 2px solid #98FF98; font-size: 11px; font-weight: 600;
+    }
+    .breath-phase.active { background: #98FF98; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  
+  <script>
+    // State
+    let state = {
+      activeTab: 'home',
+      mode: 'home',
+      step: 0,
+      selectedSkill: null,
+      selectedHabit: null,
+      isAnimating: false,
+      neuronsActive: false,
+      mirrorPulse: 0,
+      breathPhase: 'inhale',
+      breathCount: 4,
+      timer: 0,
+      timerActive: false,
+      quickOldSynapse: '',
+      quickNewSynapse: '',
+      quickExchangeActive: false,
+      quickPhase: 'idle',
+      rotationDegree: 0,
+      savedSynapses: [],
+      nightTraits: ['אהבה עצמית'],
+      newTrait: '',
+      showAddTrait: false,
+      nightActive: false,
+      flashOn: true,
+      customSkills: [],
+      customHabits: [],
+      showAddSkill: false,
+      showAddHabit: false,
+      newSkillName: '',
+      newSkillFrom: '',
+      newSkillTo: '',
+      newHabitOld: '',
+      newHabitNew: ''
+    };
+
+    const skills = [
+      { id: 1, name: 'ביטחון עצמי', from: 'היסוס, גמגום, מבט למטה', to: 'עמידה זקופה, קשר עין, דיבור ברור', fromIcon: '😟', toIcon: '😎' },
+      { id: 2, name: 'הערכה עצמית', from: 'ביקורת עצמית, הקטנה, התנצלות', to: 'הכרה בערך שלי, קבלת מחמאות, גאווה בריאה', fromIcon: '😔', toIcon: '🥹' },
+      { id: 3, name: 'דימוי עצמי חיובי', from: 'ביקורת על הגוף, השוואה לאחרים', to: 'אהבת הגוף, ראייה חיובית, קבלה מלאה', fromIcon: '😞', toIcon: '🥰' },
+      { id: 4, name: 'רוגע פנימי', from: 'מתח, חרדה, מחשבות מירוץ', to: 'נשימה עמוקה, שרירים רפויים, שלווה', fromIcon: '😰', toIcon: '😌' },
+      { id: 5, name: 'יצירתיות', from: 'חשיבה נוקשה, פחד מטעויות', to: 'פתיחות, סקרנות, חשיבה חופשית', fromIcon: '📦', toIcon: '🌈' },
+      { id: 6, name: 'ריכוז עמוק', from: 'הסחות, קפיצה בין משימות', to: 'מיקוד מלא, התעלמות מהסחות, זרימה', fromIcon: '🤯', toIcon: '🧘' },
+      { id: 7, name: 'אנרגיה גבוהה', from: 'עייפות, כבדות, חוסר מוטיבציה', to: 'חיוניות, תנועתיות, התלהבות', fromIcon: '😴', toIcon: '🤩' },
+      { id: 8, name: 'חמלה ואמפתיה', from: 'שיפוטיות, ריחוק רגשי', to: 'הקשבה עמוקה, הבנה, חום אנושי', fromIcon: '🧊', toIcon: '💝' },
+      { id: 9, name: 'אומץ', from: 'פחד, הימנעות, הקטנה עצמית', to: 'נועזות, התמודדות עם פחדים, פעולה', fromIcon: '🐁', toIcon: '🦅' },
+      { id: 10, name: 'סבלנות', from: 'חוסר סבלנות, תסכול, לחץ', to: 'רוגע, קבלה, נוכחות ברגע', fromIcon: '😤', toIcon: '🌸' }
+    ];
+
+    const habits = [
+      { id: 1, old: 'דחיינות', new: 'יעילות ממוקדת', oldIcon: '😴', newIcon: '🚀' },
+      { id: 2, old: 'כעס מהיר', new: 'תגובה רגועה', oldIcon: '😤', newIcon: '😌' },
+      { id: 3, old: 'ביקורתיות עצמית', new: 'חמלה עצמית', oldIcon: '👎', newIcon: '💝' },
+      { id: 4, old: 'פחד מדיבור', new: 'ביטחון בהופעה', oldIcon: '😰', newIcon: '🎤' },
+      { id: 5, old: 'חשיבה שלילית', new: 'אופטימיות', oldIcon: '🌧️', newIcon: '☀️' },
+      { id: 6, old: 'אכילה רגשית', new: 'אכילה מודעת', oldIcon: '🍩', newIcon: '🥗' },
+      { id: 7, old: 'בידוד חברתי', new: 'פתיחות לקשר', oldIcon: '🚪', newIcon: '🤝' },
+      { id: 8, old: 'פרפקציוניזם', new: 'קבלה עצמית', oldIcon: '😓', newIcon: '🌸' }
+    ];
+
+    const presetSynapses = [
+      'ואהבת לרעך כמוך', 'איש חסד', 'אשת חסד', 'נוכחות', 'שמחה פנימית',
+      'ביטחון בה׳', 'אהבה עצמית', 'סבלנות', 'שלווה', 'הכרת הטוב',
+      'ענווה', 'אמונה', 'חמלה', 'נתינה', 'קבלה'
+    ];
+
+    const learnSteps = [
+      { title: 'צפייה', instruction: 'דמייני מישהו שכבר יש לו את התכונה הזו. איך הוא נראה? איך הוא עומד, זז, מדבר?' },
+      { title: 'הרגשה', instruction: 'מה האדם הזה מרגיש? איזו אנרגיה יש לו? הרגישי את זה בגוף שלך.' },
+      { title: 'שיקוף', instruction: 'עכשיו את הופכת להיות אותו אדם. את מרגישה, חושבת ופועלת כמוהו.' },
+      { title: 'הטמעה', instruction: 'החיבורים החדשים נקבעים במוח. זו כבר את. את יודעת לעשות את זה.' }
+    ];
+
+    const unlearnSteps = [
+      { title: 'זיהוי', instruction: 'הכירי בדפוס הישן. הוא היה שם, אבל הוא לא את.' },
+      { title: 'ניגוד', instruction: 'עכשיו דמייני מישהו שמתנהג בדיוק הפוך. איך הוא נראה ומרגיש?' },
+      { title: 'שיקוף', instruction: 'נוירוני המראה שלך מתעוררים. את לומדת את הדרך החדשה.' },
+      { title: 'החלפה', instruction: 'החיבורים הישנים נחלשים, החדשים מתחזקים. השינוי מתרחש עכשיו.' }
+    ];
+
+    // Intervals
+    let pulseInterval, breathInterval, timerInterval, spinInterval, flashInterval;
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function startSession(mode, item) {
+      state.mode = mode;
+      if (mode === 'learn') state.selectedSkill = item;
+      else state.selectedHabit = item;
+      state.step = 0;
+      state.isAnimating = true;
+      state.neuronsActive = true;
+      state.timer = 0;
+      state.timerActive = true;
+      state.breathPhase = 'inhale';
+      state.breathCount = 4;
+      
+      startAnimations();
+      render();
+    }
+
+    function startAnimations() {
+      if (pulseInterval) clearInterval(pulseInterval);
+      pulseInterval = setInterval(() => {
+        state.mirrorPulse = (state.mirrorPulse + 0.03) % (Math.PI * 2);
+        if (state.mode !== 'home') render();
+      }, 30);
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (state.timerActive) {
+          state.timer++;
+          render();
+        }
+      }, 1000);
+
+      if (breathInterval) clearInterval(breathInterval);
+      breathInterval = setInterval(() => {
+        if (state.isAnimating && state.step >= 1) {
+          state.breathCount--;
+          if (state.breathCount <= 0) {
+            if (state.breathPhase === 'inhale') state.breathPhase = 'hold';
+            else if (state.breathPhase === 'hold') state.breathPhase = 'exhale';
+            else state.breathPhase = 'inhale';
+            state.breathCount = 4;
+          }
+          render();
+        }
+      }, 1000);
+    }
+
+    function nextStep() {
+      const maxSteps = state.mode === 'learn' ? learnSteps.length : unlearnSteps.length;
+      if (state.step < maxSteps - 1) state.step++;
+      else { state.timerActive = false; state.step++; }
+      render();
+    }
+
+    function resetSession() {
+      state.mode = 'home';
+      state.step = 0;
+      state.selectedSkill = null;
+      state.selectedHabit = null;
+      state.isAnimating = false;
+      state.neuronsActive = false;
+      state.timerActive = false;
+      state.timer = 0;
+      clearInterval(pulseInterval);
+      clearInterval(breathInterval);
+      clearInterval(timerInterval);
+      render();
+    }
+
+    function startQuickExchange() {
+      if (!state.quickOldSynapse.trim() || !state.quickNewSynapse.trim()) return;
+      state.quickExchangeActive = true;
+      state.rotationDegree = 0;
+      state.quickPhase = 'spinning';
+      
+      const totalRotations = 3;
+      const targetDegree = totalRotations * 360 + 180;
+      
+      if (spinInterval) clearInterval(spinInterval);
+      spinInterval = setInterval(() => {
+        const remaining = targetDegree - state.rotationDegree;
+        const speed = Math.max(2, remaining / 30);
+        state.rotationDegree += speed;
+        if (state.rotationDegree >= targetDegree) {
+          state.rotationDegree = targetDegree;
+          state.quickPhase = 'done';
+          clearInterval(spinInterval);
+        }
+        render();
+      }, 20);
+      
+      render();
+    }
+
+    function resetQuickExchange() {
+      state.quickExchangeActive = false;
+      state.quickPhase = 'idle';
+      state.quickOldSynapse = '';
+      state.quickNewSynapse = '';
+      state.rotationDegree = 0;
+      render();
+    }
+
+    function saveSynapse() {
+      if (state.quickOldSynapse.trim() && state.quickNewSynapse.trim()) {
+        state.savedSynapses.push({
+          old: state.quickOldSynapse.trim(),
+          new: state.quickNewSynapse.trim(),
+          id: Date.now()
+        });
+        render();
+      }
+    }
+
+    function deleteSynapse(id) {
+      state.savedSynapses = state.savedSynapses.filter(s => s.id !== id);
+      render();
+    }
+
+    function loadSynapse(synapse) {
+      state.quickOldSynapse = synapse.old;
+      state.quickNewSynapse = synapse.new;
+      render();
+    }
+
+    function addCustomSkill() {
+      if (state.newSkillName.trim() && state.newSkillFrom.trim() && state.newSkillTo.trim()) {
+        state.customSkills.push({
+          id: Date.now(),
+          name: state.newSkillName.trim(),
+          from: state.newSkillFrom.trim(),
+          to: state.newSkillTo.trim(),
+          fromIcon: '😔',
+          toIcon: '😊',
+          isCustom: true
+        });
+        state.newSkillName = '';
+        state.newSkillFrom = '';
+        state.newSkillTo = '';
+        state.showAddSkill = false;
+        render();
+      }
+    }
+
+    function deleteCustomSkill(id) {
+      state.customSkills = state.customSkills.filter(s => s.id !== id);
+      render();
+    }
+
+    function addCustomHabit() {
+      if (state.newHabitOld.trim() && state.newHabitNew.trim()) {
+        state.customHabits.push({
+          id: Date.now(),
+          old: state.newHabitOld.trim(),
+          new: state.newHabitNew.trim(),
+          oldIcon: '😔',
+          newIcon: '😊',
+          isCustom: true
+        });
+        state.newHabitOld = '';
+        state.newHabitNew = '';
+        state.showAddHabit = false;
+        render();
+      }
+    }
+
+    function deleteCustomHabit(id) {
+      state.customHabits = state.customHabits.filter(h => h.id !== id);
+      render();
+    }
+
+    function addNightTrait() {
+      if (state.newTrait.trim() && !state.nightTraits.includes(state.newTrait.trim())) {
+        state.nightTraits.push(state.newTrait.trim());
+        state.newTrait = '';
+        state.showAddTrait = false;
+        render();
+      }
+    }
+
+    function removeNightTrait(trait) {
+      state.nightTraits = state.nightTraits.filter(t => t !== trait);
+      render();
+    }
+
+    function startNightMode() {
+      state.nightActive = true;
+      if (flashInterval) clearInterval(flashInterval);
+      flashInterval = setInterval(() => {
+        state.flashOn = !state.flashOn;
+        render();
+      }, 50);
+      render();
+    }
+
+    function stopNightMode() {
+      state.nightActive = false;
+      clearInterval(flashInterval);
+      render();
+    }
+
+    function renderSynapseSVG() {
+      const progress = Math.min(100, (state.rotationDegree / 1260) * 100);
+      const isDone = state.quickPhase === 'done';
+      
+      return `
+        <svg viewBox="-100 -80 200 160" class="synapse-svg">
+          <defs>
+            <filter id="synapseShadow">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+            </filter>
+            <linearGradient id="cellGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFC0CB" />
+              <stop offset="50%" stop-color="#FFB6C1" />
+              <stop offset="100%" stop-color="#FFC0CB" />
+            </linearGradient>
+            <linearGradient id="vesicleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFEC8B" />
+              <stop offset="100%" stop-color="#FFD700" />
+            </linearGradient>
+          </defs>
+          
+          <g filter="url(#synapseShadow)">
+            <path d="M -85 -70 C -70 -50 -55 -35 -40 -25" stroke="#FF69B4" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <path d="M -55 -15 C -55 -35 -25 -45 -5 -35 C 5 -30 8 -20 8 0 C 8 20 5 30 -5 35 C -25 45 -55 35 -55 15 C -55 5 -55 -5 -55 -15 Z" fill="url(#cellGradient)" stroke="#FF69B4" stroke-width="2"/>
+            <circle cx="-15" cy="-15" r="6" fill="url(#vesicleGradient)" stroke="#DAA520" stroke-width="1"/>
+            <circle cx="-8" cy="-20" r="5" fill="url(#vesicleGradient)" stroke="#DAA520" stroke-width="1"/>
+            <circle cx="-20" cy="-8" r="5" fill="url(#vesicleGradient)" stroke="#DAA520" stroke-width="1"/>
+            <circle cx="-10" cy="-5" r="6" fill="url(#vesicleGradient)" stroke="#DAA520" stroke-width="1"/>
+            <circle cx="-18" cy="5" r="5" fill="url(#vesicleGradient)" stroke="#DAA520" stroke-width="1"/>
+            <circle cx="-5" cy="5" r="5" fill="url(#vesicleGradient)" stroke="#DAA520" stroke-width="1"/>
+            <circle cx="-12" cy="12" r="5" fill="url(#vesicleGradient)" stroke="#DAA520" stroke-width="1"/>
+            <ellipse cx="-38" cy="-5" rx="10" ry="5" fill="#FF69B4" opacity="0.35" transform="rotate(-20 -38 -5)"/>
+          </g>
+          
+          <rect x="10" y="-35" width="12" height="70" fill="rgba(180,180,200,0.15)" rx="2"/>
+          
+          ${isDone ? `
+            <circle cx="16" cy="-28" r="3.5" fill="#FFD700" opacity="0.8"/>
+            <circle cx="16" cy="-20" r="3.5" fill="#FFD700" opacity="0.8"/>
+            <circle cx="16" cy="-12" r="3.5" fill="#FFD700" opacity="0.8"/>
+            <circle cx="16" cy="-4" r="3.5" fill="#FFD700" opacity="0.8"/>
+          ` : ''}
+          
+          <g filter="url(#synapseShadow)">
+            <path d="M 22 -35 C 35 -40 55 -35 60 -20 C 65 -5 65 5 60 20 C 55 35 35 40 22 35 C 22 25 22 -25 22 -35 Z" fill="url(#cellGradient)" stroke="#FF69B4" stroke-width="2"/>
+            <rect x="22" y="-28" width="8" height="6" fill="#98FF98" stroke="#3EB489" stroke-width="1" rx="1"/>
+            <rect x="22" y="-18" width="8" height="6" fill="#98FF98" stroke="#3EB489" stroke-width="1" rx="1"/>
+            <rect x="22" y="-8" width="8" height="6" fill="#98FF98" stroke="#3EB489" stroke-width="1" rx="1"/>
+            <rect x="22" y="2" width="8" height="6" fill="#98FF98" stroke="#3EB489" stroke-width="1" rx="1"/>
+            <rect x="22" y="12" width="8" height="6" fill="#98FF98" stroke="#3EB489" stroke-width="1" rx="1"/>
+            <rect x="22" y="22" width="8" height="6" fill="#98FF98" stroke="#3EB489" stroke-width="1" rx="1"/>
+            <path d="M 55 25 C 65 35 75 50 85 65" stroke="#FF69B4" stroke-width="12" fill="none" stroke-linecap="round"/>
+          </g>
+          
+          <text x="-40" y="65" text-anchor="middle" fill="#4A3F4A" font-size="10" font-family="Heebo" font-weight="600">אקסון</text>
+          <text x="16" y="65" text-anchor="middle" fill="#4A3F4A" font-size="9" font-family="Heebo">שסע</text>
+          <text x="55" y="65" text-anchor="middle" fill="#4A3F4A" font-size="10" font-family="Heebo" font-weight="600">דנדריט</text>
+        </svg>
+      `;
+    }
+
+    function renderHome() {
+      const allSkills = [...skills, ...state.customSkills];
+      const allHabits = [...habits, ...state.customHabits];
+      const progress = Math.min(100, (state.rotationDegree / 1260) * 100);
+
+      return `
+        <div class="container">
+          <h1>נוירוני מראה</h1>
+          <p class="subtitle">צפייה = למידה | המוח לא מבדיל בין דמיון למציאות</p>
+          
+          <div class="tabs">
+            <button class="tab-btn active">דף הבית</button>
+            <button class="tab-btn" onclick="state.activeTab='night'; render()">אימון לילה</button>
+          </div>
+          
+          <!-- Quick Synapse Exchange -->
+          <div class="card" style="max-width: 500px; margin: 0 auto 25px;">
+            <h3 style="color: #FFD700; text-align: center; margin-bottom: 15px; font-size: 18px;">החלפה סינפסית מיידית</h3>
+            
+            ${!state.quickExchangeActive ? `
+              <div class="exchange-grid mb-15">
+                <div>
+                  <label class="label label-pink">סינפסה נוכחית</label>
+                  <input type="text" class="input-field" placeholder="מה להחליף..." value="${state.quickOldSynapse}" 
+                    oninput="state.quickOldSynapse = this.value" style="border-color: #FFB6C1;">
+                </div>
+                <div style="font-size: 24px; color: #FFD700; margin-top: 20px;">←</div>
+                <div>
+                  <label class="label label-mint">סינפסה רצויה</label>
+                  <input type="text" class="input-field" placeholder="במה להחליף..." value="${state.quickNewSynapse}" 
+                    oninput="state.quickNewSynapse = this.value" style="border-color: #98FF98;">
+                </div>
+              </div>
+              
+              <div class="mb-15">
+                <p style="font-size: 11px; opacity: 0.6; text-align: center; margin-bottom: 8px;">סינפסות רצויות מוכנות:</p>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center;">
+                  ${presetSynapses.map(s => `
+                    <button class="preset-btn ${state.quickNewSynapse === s ? 'active' : ''}" 
+                      onclick="state.quickNewSynapse = '${s}'; render()">${s}</button>
+                  `).join('')}
+                </div>
+              </div>
+              
+              ${state.savedSynapses.length > 0 ? `
+                <div class="mb-15">
+                  <p style="font-size: 11px; opacity: 0.6; text-align: center; margin-bottom: 8px;">סינפסות שמורות:</p>
+                  ${state.savedSynapses.map(s => `
+                    <div class="saved-item">
+                      <button style="flex: 1; background: transparent; border: none; cursor: pointer; font-family: inherit; font-size: 12px; text-align: right;"
+                        onclick="loadSynapse({old: '${s.old}', new: '${s.new}'})">${s.old} ← ${s.new}</button>
+                      <button class="delete-btn" onclick="deleteSynapse(${s.id})" style="width: 22px; height: 22px; font-size: 12px;">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+              
+              <div class="flex-row">
+                <button class="btn-gold flex-1" onclick="startQuickExchange()" 
+                  ${!state.quickOldSynapse.trim() || !state.quickNewSynapse.trim() ? 'disabled' : ''}>החלף סינפסה</button>
+                <button class="btn-mint" onclick="saveSynapse()"
+                  ${!state.quickOldSynapse.trim() || !state.quickNewSynapse.trim() ? 'disabled style="opacity:0.5"' : ''}>שמור</button>
+              </div>
+            ` : `
+              <div class="spin-container">
+                <div class="spin-card" style="transform: rotateY(${state.rotationDegree}deg);">
+                  <div class="spin-face">
+                    <div style="font-size: 12px; color: #FF69B4; margin-bottom: 5px;">סינפסה נוכחית</div>
+                    <div style="font-size: 24px; font-weight: 700;">${state.quickOldSynapse}</div>
+                  </div>
+                  <div class="spin-face back">
+                    <div style="font-size: 12px; color: #FF69B4; margin-bottom: 5px;">הסינפסה החדשה</div>
+                    <div style="font-size: 24px; font-weight: 700;">${state.quickNewSynapse}</div>
+                    <div style="font-size: 30px; margin-top: 5px;">✨</div>
+                  </div>
+                </div>
+              </div>
+              
+              ${renderSynapseSVG()}
+              
+              <div style="text-align: center; margin-top: 10px; font-weight: 600;">
+                ${state.quickPhase === 'spinning' ? `<span style="color: #FFD700;">🔄 מחליפה סינפסות... ${Math.round(progress)}%</span>` : ''}
+                ${state.quickPhase === 'done' ? `<span style="color: #FF69B4;">✨ הסינפסה החדשה מוטמעת!</span>` : ''}
+              </div>
+              
+              ${state.quickPhase === 'done' ? `
+                <button class="btn-mint" style="width: 100%; margin-top: 10px;" onclick="resetQuickExchange()">החלפה נוספת</button>
+              ` : ''}
+            `}
+          </div>
+          
+          <!-- Two main options -->
+          <div class="grid">
+            <div class="card">
+              <h2 class="card-title">למידת מיומנות חדשה</h2>
+              <p class="card-desc">צפי במישהו שכבר יש לו את התכונה. נוירוני המראה יוצרים את אותם חיבורים במוח שלך.</p>
+              
+              ${skills.map(skill => `
+                <button class="skill-btn" onclick="startSession('learn', ${JSON.stringify(skill).replace(/"/g, '&quot;')})">
+                  <span>${skill.fromIcon}</span><span class="arrow">←</span><span>${skill.toIcon}</span>
+                  <span style="margin-right: 8px; font-weight: 600;">${skill.name}</span>
+                </button>
+              `).join('')}
+              
+              ${state.customSkills.map(skill => `
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <button class="skill-btn" style="flex: 1; margin-bottom: 0;" 
+                    onclick="startSession('learn', ${JSON.stringify(skill).replace(/"/g, '&quot;')})">
+                    <span>${skill.fromIcon}</span><span class="arrow">←</span><span>${skill.toIcon}</span>
+                    <span style="margin-right: 8px; font-weight: 600;">${skill.name}</span>
+                  </button>
+                  <button class="delete-btn" onclick="deleteCustomSkill(${skill.id})">✕</button>
+                </div>
+              `).join('')}
+              
+              ${state.showAddSkill ? `
+                <div class="form-container">
+                  <input type="text" class="form-input" placeholder="שם המיומנות" value="${state.newSkillName}"
+                    oninput="state.newSkillName = this.value">
+                  <input type="text" class="form-input" placeholder="מאיפה (הישן)" value="${state.newSkillFrom}"
+                    oninput="state.newSkillFrom = this.value">
+                  <input type="text" class="form-input" placeholder="לאן (החדש)" value="${state.newSkillTo}"
+                    oninput="state.newSkillTo = this.value">
+                  <div class="flex-row">
+                    <button class="btn-mint flex-1" onclick="addCustomSkill()">שמור</button>
+                    <button style="background: white; border: 1px solid #FFB6C1; padding: 8px; border-radius: 10px; cursor: pointer; font-family: inherit;"
+                      onclick="state.showAddSkill = false; render()">ביטול</button>
+                  </div>
+                </div>
+              ` : `
+                <button class="btn-add" onclick="state.showAddSkill = true; render()">+ הוסף מיומנות חדשה</button>
+              `}
+            </div>
+            
+            <div class="card">
+              <h2 class="card-title mint">החלפת הרגל/תכונה</h2>
+              <p class="card-desc">צפי במישהו שמתנהג בדיוק הפוך. החיבורים הישנים נחלשים, החדשים מתחזקים.</p>
+              
+              ${habits.map(habit => `
+                <button class="habit-btn" onclick="startSession('unlearn', ${JSON.stringify(habit).replace(/"/g, '&quot;')})">
+                  <span>${habit.oldIcon}</span><span class="arrow">←</span><span>${habit.newIcon}</span>
+                  <span style="margin-right: 8px;">${habit.old} ← ${habit.new}</span>
+                </button>
+              `).join('')}
+              
+              ${state.customHabits.map(habit => `
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <button class="habit-btn" style="flex: 1; margin-bottom: 0;"
+                    onclick="startSession('unlearn', ${JSON.stringify(habit).replace(/"/g, '&quot;')})">
+                    <span>${habit.oldIcon}</span><span class="arrow">←</span><span>${habit.newIcon}</span>
+                    <span style="margin-right: 8px;">${habit.old} ← ${habit.new}</span>
+                  </button>
+                  <button class="delete-btn" onclick="deleteCustomHabit(${habit.id})">✕</button>
+                </div>
+              `).join('')}
+              
+              ${state.showAddHabit ? `
+                <div class="form-container mint">
+                  <input type="text" class="form-input mint" placeholder="ההרגל הישן" value="${state.newHabitOld}"
+                    oninput="state.newHabitOld = this.value">
+                  <input type="text" class="form-input mint" placeholder="ההרגל החדש" value="${state.newHabitNew}"
+                    oninput="state.newHabitNew = this.value">
+                  <div class="flex-row">
+                    <button class="btn-gold flex-1" onclick="addCustomHabit()">שמור</button>
+                    <button style="background: white; border: 1px solid #98FF98; padding: 8px; border-radius: 10px; cursor: pointer; font-family: inherit;"
+                      onclick="state.showAddHabit = false; render()">ביטול</button>
+                  </div>
+                </div>
+              ` : `
+                <button class="btn-add" onclick="state.showAddHabit = true; render()">+ הוסף הרגל/תכונה חדשה</button>
+              `}
+            </div>
+          </div>
+          
+          <div class="info-box">
+            <h3 style="color: #DAA520; margin-bottom: 8px; font-size: 15px;">איך זה עובד?</h3>
+            <p style="opacity: 0.8; font-size: 12px; line-height: 1.8;">
+              נוירוני מראה הם תאי עצב שמתעוררים גם כשאנחנו עושים פעולה וגם כשאנחנו רק צופים במישהו אחר עושה אותה.
+              זו הסיבה שצפייה בספורטאים משפרת ביצועים, וצפייה באנשים רגועים מרגיעה אותנו.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNight() {
+      if (state.nightActive) {
+        return `
+          <div class="night-screen">
+            <div class="night-text" style="opacity: ${state.flashOn ? 1 : 0}; transition: opacity 0.02s;">
+              ${state.nightTraits.map(t => `<div style="margin-bottom: 20px;">${t}</div>`).join('')}
+            </div>
+            <button class="night-stop" onclick="stopNightMode()">עצור</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="container">
+          <h1 style="color: #4A3F4A;">אימון לילה</h1>
+          <p class="subtitle">הבהוב מהיר של תכונות לפני השינה להטמעה עמוקה</p>
+          
+          <div class="tabs">
+            <button class="tab-btn" onclick="state.activeTab='home'; render()">דף הבית</button>
+            <button class="tab-btn active">אימון לילה</button>
+          </div>
+          
+          <div class="card" style="max-width: 400px; margin: 0 auto 20px;">
+            <h3 style="color: #DAA520; margin-bottom: 15px; font-size: 16px;">התכונות שלי:</h3>
+            <div style="display: flex; flex-wrap: wrap; margin-bottom: 15px;">
+              ${state.nightTraits.map(t => `
+                <span class="trait-tag">
+                  <span style="font-size: 14px;">${t}</span>
+                  <button class="trait-delete" onclick="removeNightTrait('${t}')">✕</button>
+                </span>
+              `).join('')}
+            </div>
+            
+            ${state.showAddTrait ? `
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <input type="text" class="input-field" placeholder="תכונה חדשה..." value="${state.newTrait}"
+                  oninput="state.newTrait = this.value" style="border-color: #98FF98;">
+                <div class="flex-row" style="justify-content: center;">
+                  <button class="btn-mint" onclick="addNightTrait()">הוסף</button>
+                  <button style="background: #FFC0CB; border: none; padding: 8px 20px; border-radius: 15px; cursor: pointer; font-family: inherit;"
+                    onclick="state.showAddTrait = false; render()">ביטול</button>
+                </div>
+              </div>
+            ` : `
+              <button style="width: 100%; background: #B5FFB5; border: 2px solid #98FF98; padding: 12px 20px; border-radius: 15px; cursor: pointer; font-family: inherit; font-weight: 600;"
+                onclick="state.showAddTrait = true; render()">+ הוספת תכונה</button>
+            `}
+          </div>
+          
+          <div class="card" style="max-width: 400px; margin: 0 auto 20px;">
+            <p style="font-size: 12px; opacity: 0.6; text-align: center; margin-bottom: 10px;">תכונות מוכנות:</p>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center;">
+              ${presetSynapses.map(t => `
+                <button class="preset-btn" style="opacity: ${state.nightTraits.includes(t) ? 0.5 : 1}; ${state.nightTraits.includes(t) ? 'background: #FFD700;' : ''}"
+                  onclick="${state.nightTraits.includes(t) ? '' : `state.nightTraits.push('${t}'); render()`}"
+                  ${state.nightTraits.includes(t) ? 'disabled' : ''}>${t}</button>
+              `).join('')}
+            </div>
+          </div>
+          
+          <button class="btn-gold" style="display: block; margin: 0 auto; padding: 16px 50px; font-size: 18px; ${state.nightTraits.length === 0 ? 'opacity: 0.5; cursor: not-allowed;' : ''}"
+            onclick="${state.nightTraits.length > 0 ? 'startNightMode()' : ''}" ${state.nightTraits.length === 0 ? 'disabled' : ''}>
+            התחל אימון לילה
+          </button>
+          
+          <p style="text-align: center; color: #FF69B4; font-size: 11px; margin-top: 20px; max-width: 350px; margin-left: auto; margin-right: auto;">
+            ⚠️ אזהרה: אור מהבהב עלול לגרום להתקפים אצל אנשים עם רגישות לאור
+          </p>
+        </div>
+      `;
+    }
+
+    function renderSession() {
+      const currentSteps = state.mode === 'learn' ? learnSteps : unlearnSteps;
+      const isComplete = state.step >= currentSteps.length;
+      const item = state.mode === 'learn' ? state.selectedSkill : state.selectedHabit;
+      
+      const breathSize = state.breathPhase === 'inhale' ? 50 + (4 - state.breathCount) * 10 :
+                         state.breathPhase === 'hold' ? 90 : 90 - (4 - state.breathCount) * 10;
+
+      return `
+        <div class="session-screen container">
+          <div style="width: 100%; max-width: 500px; margin-bottom: 15px;">
+            <button class="back-btn" onclick="resetSession()">→ חזרה</button>
+          </div>
+          
+          <div class="timer-badge">
+            <span style="opacity: 0.6; font-size: 13px;">⏱ </span>
+            <span style="font-weight: 600;">${formatTime(state.timer)}</span>
+          </div>
+          
+          <div style="text-align: center; margin-bottom: 15px;">
+            <div style="font-size: 40px; margin-bottom: 8px;">
+              ${state.mode === 'learn' 
+                ? `${item.fromIcon} <span class="arrow">←</span> ${item.toIcon}`
+                : `${item.oldIcon} <span class="arrow">←</span> ${item.newIcon}`}
+            </div>
+            <h2 style="margin: 0; font-size: 24px; color: ${state.mode === 'learn' ? '#FF69B4' : '#3EB489'};">
+              ${state.mode === 'learn' ? item.name : `${item.old} ← ${item.new}`}
+            </h2>
+          </div>
+          
+          ${!isComplete ? `
+            <div class="step-dots">
+              ${currentSteps.map((_, i) => `
+                <div class="step-dot ${i === state.step ? 'active' : ''} ${i < state.step ? 'done' : ''}"></div>
+              `).join('')}
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 380px; margin-bottom: 15px;">
+              <div class="change-box old" style="opacity: ${Math.max(0.2, 1 - state.step * 0.25)}; ${state.step >= 3 ? 'text-decoration: line-through;' : ''}">
+                <span style="font-size: 28px;">${state.mode === 'learn' ? item.fromIcon : item.oldIcon}</span>
+                <div style="flex: 1;">
+                  <div style="font-size: 13px; color: #FF69B4; font-weight: 600; margin-bottom: 3px;">הישן</div>
+                  <div style="font-size: 14px;">${state.mode === 'learn' ? item.from : item.old}</div>
+                </div>
+              </div>
+              <div class="change-box new" style="opacity: ${Math.min(1, 0.2 + state.step * 0.25)};">
+                <span style="font-size: 28px;">${state.mode === 'learn' ? item.toIcon : item.newIcon}</span>
+                <div style="flex: 1;">
+                  <div style="font-size: 13px; color: #3EB489; font-weight: 600; margin-bottom: 3px;">החדש</div>
+                  <div style="font-size: 14px;">${state.mode === 'learn' ? item.to : item.new}</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="step-card">
+              <h3 style="color: #3EB489; margin-bottom: 12px; font-size: 18px;">שלב ${state.step + 1}: ${currentSteps[state.step].title}</h3>
+              <p style="font-size: 15px; line-height: 1.7;">${currentSteps[state.step].instruction}</p>
+              
+              ${state.step >= 1 ? `
+                <div class="breath-container">
+                  <p style="margin-bottom: 15px; font-size: 13px;">נשימה מודרכת</p>
+                  <div style="display: flex; justify-content: center; align-items: center; gap: 20px;">
+                    <div class="breath-circle" style="width: ${breathSize}px; height: ${breathSize}px;">
+                      <span style="font-size: 32px; font-weight: 900;">${state.breathCount}</span>
+                    </div>
+                    <div>
+                      <div style="font-size: 24px; font-weight: 700; margin-bottom: 5px;">
+                        ${state.breathPhase === 'inhale' ? 'שאפי' : state.breathPhase === 'hold' ? 'עצרי' : 'נשפי'}
+                      </div>
+                      <div style="font-size: 12px; opacity: 0.7;">
+                        ${state.breathPhase === 'inhale' ? '4 שניות שאיפה' : state.breathPhase === 'hold' ? '4 שניות עצירה' : '4 שניות נשיפה'}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="breath-phases">
+                    <div class="breath-phase ${state.breathPhase === 'inhale' ? 'active' : ''}">שאיפה</div>
+                    <div class="breath-phase ${state.breathPhase === 'hold' ? 'active' : ''}">עצירה</div>
+                    <div class="breath-phase ${state.breathPhase === 'exhale' ? 'active' : ''}">נשיפה</div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="complete-box">
+              <div style="font-size: 50px; margin-bottom: 12px;">🎉</div>
+              <h3 style="color: #DAA520; margin-bottom: 12px; font-size: 22px;">הסשן הושלם!</h3>
+              <p style="font-size: 14px; line-height: 1.7;">החיבורים החדשים נוצרו במוח שלך.<br>חזרי על התרגיל מדי יום לחיזוק.</p>
+              <div style="margin-top: 12px; padding: 10px; background: white; border-radius: 10px;">
+                <span style="opacity: 0.6;">זמן הסשן: </span>
+                <span style="font-weight: 700; color: #FFD700;">${formatTime(state.timer)}</span>
+              </div>
+            </div>
+          `}
+          
+          <button class="btn-mint" style="padding: 14px 45px; font-size: 17px; font-weight: 700;"
+            onclick="${!isComplete ? 'nextStep()' : 'resetSession()'}">
+            ${!isComplete ? (state.step === currentSteps.length - 1 ? '✓ סיום' : 'המשך ←') : '🏠 חזרה לדף הבית'}
+          </button>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      
+      if (state.mode !== 'home') {
+        app.innerHTML = renderSession();
+      } else if (state.activeTab === 'night') {
+        app.innerHTML = renderNight();
+      } else {
+        app.innerHTML = renderHome();
+      }
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
